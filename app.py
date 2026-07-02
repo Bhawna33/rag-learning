@@ -3,6 +3,8 @@ from src.text_splitter import split_text
 from src.embedding_generator import EmbeddingGenerator
 from src.vector_store import VectorStore
 from src.semantic_retriever import SemanticRetriever
+from src.prompt_builder import PromptBuilder
+from src.llm import LLMClient
 
 
 
@@ -17,20 +19,26 @@ def main():
 
     embeddings = embedder.generate_embeddings(chunks)
 
-    store = VectorStore()
-    store.add(chunks, embeddings)
+    vector_store = VectorStore()
 
-    retriever = SemanticRetriever(store, embedder)
+    vector_store.add(chunks, embeddings)
+
+    retriever = SemanticRetriever(vector_store, embedder)
+
+    prompt_builder = PromptBuilder()
+
+    llm= LLMClient()
+
     query = input("Ask a Question: ")
-    results=retriever.retrieve(query)
 
-    print("\nTop Retrieved Chunks:\n")
+    retrieved_chunks = retriever.retrieve(query)
 
-    for i, chunk in enumerate(results, start=1):
-        print(f"----- Chunk {i} -----")
-        print(chunk)
-        print()
+    prompt = prompt_builder.build_prompt(query, retrieved_chunks)
 
+    answer = llm.generate_response(prompt)
+
+    print("\nAnswer:\n")
+    print(answer)
 
 
 if __name__ == "__main__":
