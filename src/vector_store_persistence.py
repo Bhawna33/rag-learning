@@ -4,7 +4,11 @@ from src.vector_store import VectorStore
 
 class VectorStorePersistence:
 
-    def save(self, vector_store, file_path):
+    file_path = r"storage\vector_store.pkl"
+
+    def save(self, vector_store, file_path=None):
+        if file_path is None:
+            file_path = self.file_path
         data={
             "chunks": vector_store.get_chunks(),
             "embeddings": vector_store.get_embeddings()
