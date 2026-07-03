@@ -5,40 +5,47 @@ from src.vector_store import VectorStore
 from src.semantic_retriever import SemanticRetriever
 from src.prompt_builder import PromptBuilder
 from src.llm import LLMClient
+from src.vector_store_persistence import VectorStorePersistence
 
 
 
 def main():
     pdf_path = r"D:\My_Projects\rag-learning\data\pdf\OOPConcepts.pdf"
 
-    text = load_pdf(pdf_path)
+    persistence = VectorStorePersistence()
 
-    chunks = split_text(text)
+    if persistence.exists(file_path):
+        vector_store = persistence.load(file_path)
+    else:
 
-    embedder = EmbeddingGenerator()
+        text = load_pdf(pdf_path)
 
-    embeddings = embedder.generate_embeddings(chunks)
+        chunks = split_text(text)
 
-    vector_store = VectorStore()
+        embedder = EmbeddingGenerator()
 
-    vector_store.add(chunks, embeddings)
+        embeddings = embedder.generate_embeddings(chunks)
 
-    retriever = SemanticRetriever(vector_store, embedder)
+        vector_store = VectorStore()
 
-    prompt_builder = PromptBuilder()
+        vector_store.add(chunks, embeddings)
 
-    llm= LLMClient()
+        retriever = SemanticRetriever(vector_store, embedder)
 
-    query = input("Ask a Question: ")
+        prompt_builder = PromptBuilder()
 
-    retrieved_chunks = retriever.retrieve(query)
+        llm= LLMClient()
 
-    prompt = prompt_builder.build_prompt(query, retrieved_chunks)
+        query = input("Ask a Question: ")
 
-    answer = llm.generate_response(prompt)
+        retrieved_chunks = retriever.retrieve(query)
 
-    print("\nAnswer:\n")
-    print(answer)
+        prompt = prompt_builder.build_prompt(query, retrieved_chunks)
+
+        answer = llm.generate_response(prompt)
+
+        print("\nAnswer:\n")
+        print(answer)
 
 
 if __name__ == "__main__":
